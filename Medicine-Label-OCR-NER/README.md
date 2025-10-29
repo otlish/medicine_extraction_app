@@ -39,14 +39,22 @@ To run the notebooks locally, follow these steps:
 
 1. **Install the required dependencies**:
 
-   ***Create a conda env***: 
+   ***pip install***: 
 
    ```bash
    conda create -n <your-environment-name>
    ```
-
+   ***Update pip ***: 
+   ```bash
+   python -m pip install --upgrade pip
+   ```
+   ***Use pip to install requirements***: 
    ```bash
    pip install -r requirements.txt
+   ```
+   ***intall this specific version***: 
+   ```bash
+   pip install paddlepaddle==2.6.0 -i https://pypi.tuna.tsinghua.edu.cn/simple
    ```
 
    ***or create conda environment `medsys` using [environment.yml](environment.yml) file.***
