@@ -20,6 +20,10 @@ h2 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 .25rem; }
 h3 { font-size: 1rem; margin: 1.25rem 0 .1rem; color: var(--pink); }
 p { margin: 0 0 1rem; max-width: 62ch; }
 .pick { display: inline-block; padding: .9rem 1.5rem; border-radius: 99px; background: var(--pink); color: #fff; font-weight: 700; cursor: pointer; }
+.ways { display: flex; flex-wrap: wrap; gap: .7rem; }
+button.pick { font: inherit; font-weight: 700; border: 2px solid var(--pink); }
+.pick.line { background: none; color: var(--pink); }
+video { display: block; width: 100%; max-height: 420px; border-radius: 10px; background: var(--ink); margin-bottom: 1rem; }
 .pick:focus-within, button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .5rem 0 2rem; }
@@ -43,7 +47,7 @@ footer { max-width: 1120px; margin: auto; padding: 0 1.25rem 2.5rem; color: var(
   <section>
     <h1>What is this medicine for?</h1>
     <p>Take a clear photo of the printed side of the packet. The photo is read on your own device and is not uploaded.</p>
-    <p><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label></p>
+    <p class="ways"><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label><button type="button" class="pick line" id="camera">Use the camera</button></p>
     <p style="margin:1.75rem 0 0">Or try one of these packets</p>
     <div class="samples" id="samples">
       <button type="button"><img src="samples/esomeprazole.webp" alt="Try the Epragut packet"></button>
@@ -58,7 +62,7 @@ footer { max-width: 1120px; margin: auto; padding: 0 1.25rem 2.5rem; color: var(
     <div id="result" aria-live="polite"><p>The medicine will show here.</p></div>
   </section>
 </main>
-<footer>Original desktop app by Jijash Shrestha and Savin Tiwari. This web version uses a simpler reader, so shiny or folded packets may fail.</footer>
+<footer>Original desktop app by Jijash Shrestha, Kshitij Shrestha and Savin Tiwari. Medicine details come from the national list of essential medicines in Nepal. This web version uses a simpler reader, so shiny or folded packets may fail.</footer>
 <script type="module">
 import { match } from './match.js';
 const $ = id => document.getElementById(id), result = $('result'), photo = $('photo');
@@ -68,6 +72,28 @@ $('names').append(...medicines.map(m => new Option('', m.name)));
 const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kids); return e; };
 const card = m => el('article', '', el('h2', m.name), ...(m.sure === false ? [el('p', 'Some letters were unclear. Check that this name is on your packet.')] : []),
   ...[['Used for', m.uses], ['Take care', m.care], ['Possible side effects', m.effects], ['With other medicines', m.mixes], ['Comes as', m.form]].filter(x => x[1]).flatMap(([h, t]) => [el('h3', h), el('p', t)]));
+
+let camera;
+const stopCamera = () => { camera?.getTracks().forEach(t => t.stop()); camera = null; };
+async function openCamera() {
+  const mine = ++run; stopCamera(); photo.hidden = true; $('name').value = '';
+  result.replaceChildren(el('p', 'Allow the camera when your browser asks.'));
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
+    if (mine !== run) return stream.getTracks().forEach(t => t.stop());
+    camera = stream;
+    const video = el('video'), take = el('button', 'Take photo'); take.className = 'pick'; take.type = 'button';
+    video.muted = video.playsInline = true; video.srcObject = stream;
+    result.replaceChildren(video, take); await video.play();
+    if (innerWidth < 860) $('out').scrollIntoView({ behavior: 'smooth' });
+    take.onclick = () => {
+      const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+      c.getContext('2d').drawImage(video, 0, 0); c.toBlob(b => b && read(b), 'image/jpeg', .95);
+    };
+  } catch {
+    if (mine === run) { stopCamera(); result.replaceChildren(el('h2', 'The camera could not open'), el('p', 'Allow the camera in your browser, or choose a photo instead.')); }
+  }
+}
 
 let run = 0, worker, onProgress = () => {};
 // Loaded on the first photo, because it is a big download.
@@ -84,7 +110,7 @@ async function grey(blob) {
 }
 
 async function read(blob) {
-  const mine = ++run, bar = el('progress'); bar.max = 1;
+  const mine = ++run, bar = el('progress'); bar.max = 1; stopCamera();
   $('name').value = '';
   URL.revokeObjectURL(photo.src); photo.src = URL.createObjectURL(blob); photo.hidden = false;
   result.replaceChildren(el('p', 'Reading the packet. The first time can take a minute.'), bar);
@@ -104,9 +130,10 @@ async function read(blob) {
 }
 
 $('file').onchange = e => { if (e.target.files[0]) read(e.target.files[0]); e.target.value = ''; };
+$('camera').onclick = openCamera;
 $('samples').onclick = async e => { const img = e.target.closest('button')?.querySelector('img'); if (img) read(await (await fetch(img.src)).blob()); };
 $('name').oninput = e => {
-  const q = e.target.value.trim().toLowerCase(); run++; photo.hidden = true;
+  const q = e.target.value.trim().toLowerCase(); run++; stopCamera(); photo.hidden = true;
   if (q.length < 3) return result.replaceChildren(el('p', 'Type at least three letters.'));
   const found = medicines.filter(m => m.name.toLowerCase().includes(q)).sort((a, b) => a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q)).slice(0, 5);
   result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'Not in the list'), el('p', `The list has ${medicines.length} medicines. Use the medicine name, not the brand name.`)]));
