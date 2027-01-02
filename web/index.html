@@ -6,51 +6,44 @@
 <title>Medicine label reader</title>
 <meta name="description" content="Take a photo of a medicine packet and see what the medicine is for.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='9' width='28' height='14' rx='7' fill='%23087a4b'/><path d='M16 9h7a7 7 0 0 1 0 14h-7z' fill='%23ffc83d'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5d46'/><path d='M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7z' fill='%23fff'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root { --ink: #0c2b22; --soft: #48625a; --page: #dde6e6; --line: #b9c8c7; --green: #087a4b; }
-* { box-sizing: border-box; }
-body { margin: 0; font: 1.0625rem/1.55 "Atkinson Hyperlegible", sans-serif; color: var(--ink); background: var(--page); }
-.warn { margin: 0; max-width: none; padding: .6rem 1.25rem; background: var(--ink); color: #fff; text-align: center; font-size: .95rem; }
-main { max-width: 1120px; margin: auto; padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem; display: grid; gap: 2.5rem; }
-h1 { font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
-h2 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 .25rem; }
-h3 { font-size: 1rem; margin: 1.25rem 0 .1rem; color: var(--green); }
-p { margin: 0 0 1rem; max-width: 62ch; }
-.pick { display: inline-block; padding: .9rem 1.5rem; border-radius: 99px; background: var(--green); color: #fff; font-weight: 700; cursor: pointer; }
-.ways { display: flex; flex-wrap: wrap; gap: .7rem; }
-button.pick { font: inherit; font-weight: 700; border: 2px solid var(--green); }
-.pick.line { background: none; color: var(--green); }
-video { display: block; width: 100%; max-height: 420px; border-radius: 10px; background: var(--ink); margin-bottom: 1rem; }
-.pick:focus-within, button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:root { --ink: #10231d; --soft: #4d6159; --line: #cfd8d4; --green: #0b5d46; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; font: 1.0625rem/1.55 "Atkinson Hyperlegible", sans-serif; color: var(--ink); background: #fff; }
+.warn { margin: 0; max-width: none; padding: .55rem 1.25rem; border-bottom: 1px solid var(--line); text-align: center; font-size: .95rem; }
+main, footer { max-width: 1180px; margin: auto; padding-inline: 1.25rem; }
+main { padding-block: clamp(1.75rem, 5vw, 4rem); display: grid; gap: 2.5rem; }
+h1 { font-size: clamp(2.3rem, 5.2vw, 3.6rem); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.8rem; line-height: 1.15; margin: 0 0 .25rem; }
+h3 { font-size: 1rem; margin: 1.1rem 0 .1rem; color: var(--green); }
+p { margin: 0 0 1rem; max-width: 60ch; }
+.pick { display: inline-block; padding: .85rem 1.4rem; border: 2px solid var(--green); border-radius: 8px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pick:hover { background: #084534; border-color: #084534; color: #fff; }
+.pick.line { background: none; color: var(--green); } .pick.line:hover { background: var(--green); color: #fff; }
+.ways { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.6rem 0; }
+video { display: block; width: 100%; max-height: 420px; border-radius: 8px; background: var(--ink); margin-bottom: 1rem; }
+.pick:focus-within, button:focus-visible, input:focus-visible { outline: 3px solid #e0a100; outline-offset: 3px; }
 .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .5rem 0 2rem; }
-.samples button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; background: var(--line); }
-.samples img { width: 100%; height: 100%; object-fit: cover; display: block; }
 label.find { display: block; font-weight: 700; margin-bottom: .35rem; }
-#name { width: 100%; padding: .8rem 1rem; font: inherit; color: inherit; background: #fff; border: 2px solid var(--soft); border-radius: 10px; }
-#out { background: #fff; border-radius: 18px; padding: clamp(1.25rem, 4vw, 2.25rem); min-height: 22rem; overflow-wrap: anywhere; }
-#photo { display: block; width: 100%; max-height: 300px; object-fit: contain; background: var(--page); border-radius: 10px; margin-bottom: 1.25rem; }
-.scan #photo { margin: 0; } .scan:has(#photo:not([hidden])) { margin-bottom: 1.25rem; }
+#name { width: 100%; max-width: 30rem; min-height: 50px; padding: .7rem 1rem; font: inherit; color: inherit; background: #fff; border: 1px solid #72857d; border-radius: 8px; }
+#out { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-wrap: anywhere; }
+#photo { display: block; width: 100%; height: clamp(190px, 26vw, 310px); object-fit: cover; }
 #photo[hidden] { display: none; }
+#result { padding: clamp(1.25rem, 3vw, 2rem); }
 progress { width: 100%; accent-color: var(--green); }
-.pack { display: grid; grid-template-columns: repeat(2, 1fr); gap: .9rem; padding: clamp(.9rem, 3vw, 1.5rem); border-radius: 14px; background: linear-gradient(115deg, #c3cfd1, #eef3f3 30%, #c9d4d6 55%, #f4f7f7 80%, #c3cfd1); }
-.pill { font: inherit; font-weight: 700; line-height: 1.15; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; display: grid; gap: .5rem; justify-items: center; min-width: 0; }
-.pill i { width: 100%; max-width: 150px; height: 58px; border-radius: 99px; background: linear-gradient(90deg, var(--a) 50%, var(--b) 50%); box-shadow: inset 0 -9px 12px #0003, inset 0 7px 5px #ffffff8c, 0 0 0 7px #ffffff73, 0 4px 10px 6px #0c2b2229; transition: transform .15s; }
-.pill:hover i { transform: translateY(-3px) rotate(-3deg); } .pill:active i { transform: scale(.86); }
-.pill.pop i { animation: pop .42s ease-in forwards; }
-@keyframes pop { 30% { transform: scale(.8); } to { transform: translateY(90px) rotate(200deg) scale(1.15); opacity: 0; } }
-.scan { position: relative; overflow: hidden; border-radius: 10px; }
-.reading .scan::after { content: ""; position: absolute; inset: 0 0 auto; height: 34%; background: linear-gradient(transparent, #18e08a66); border-bottom: 3px solid #18e08a; animation: scan 1.7s ease-in-out infinite alternate; }
-@keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(195%); } }
-article { animation: in .3s ease-out; } @keyframes in { from { transform: translateY(18px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { *, *::after { animation: none !important; transition: none !important; } }
 article + article { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 details { margin-top: 1.5rem; color: var(--soft); } summary { cursor: pointer; } pre { white-space: pre-wrap; font: inherit; }
-footer { max-width: 1120px; margin: auto; padding: 0 1.25rem 2.5rem; color: var(--soft); font-size: .95rem; }
-@media (min-width: 860px) { main { grid-template-columns: 5fr 6fr; align-items: start; gap: 4rem; } }
+.try { font-size: 1.4rem; margin-top: 2.75rem; }
+.samples { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+.samples button { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-align: left; cursor: pointer; }
+.samples button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.samples img { width: 100%; aspect-ratio: 3/2; object-fit: cover; display: block; border-radius: 8px; margin-bottom: .6rem; }
+footer { padding-block: 2rem 2.5rem; color: var(--soft); font-size: .95rem; }
+@media (min-width: 860px) { main { grid-template-columns: 1fr 1fr; align-items: start; gap: 4.5rem; } }
 </style>
 </head>
 <body>
@@ -60,18 +53,19 @@ footer { max-width: 1120px; margin: auto; padding: 0 1.25rem 2.5rem; color: var(
     <h1>What is this medicine for?</h1>
     <p>Take a clear photo of the printed side of the packet. The photo is read on your own device and is not uploaded.</p>
     <p class="ways"><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label><button type="button" class="pick line" id="camera">Use the camera</button></p>
-    <p style="margin:1.75rem 0 0">Or try one of these packets</p>
-    <div class="samples" id="samples">
-      <button type="button"><img src="samples/esomeprazole.webp" alt="Try the Epragut packet"></button>
-      <button type="button"><img src="samples/metronidazole.webp" alt="Try the Diarlock Forte packet"></button>
-      <button type="button"><img src="samples/pulcer-d.webp" alt="Try the Pulcer D packet"></button>
-    </div>
     <label class="find" for="name">Or search by medicine name</label>
     <input id="name" list="names" autocomplete="off" placeholder="Paracetamol"><datalist id="names"></datalist>
+    <h2 class="try">Try it with a real packet</h2>
+    <p>No medicine near you? Choose one of these photos.</p>
+    <div class="samples" id="samples">
+      <button type="button"><img src="samples/esomeprazole.webp" alt="">Epragut</button>
+      <button type="button"><img src="samples/metronidazole.webp" alt="">Diarlock Forte</button>
+      <button type="button"><img src="samples/pulcer-d.webp" alt="">Pulcer D</button>
+    </div>
   </section>
   <section id="out">
-    <div class="scan"><img id="photo" alt="The photo being read" hidden></div>
-    <div id="result" aria-live="polite"></div>
+    <img id="photo" src="samples/esomeprazole.webp" alt="A strip of Epragut tablets with the name printed on the foil">
+    <div id="result" aria-live="polite"><h2>Esomeprazole</h2><p>This is what you get from the packet above. Yours will look the same.</p></div>
   </section>
 </main>
 <footer>Original desktop app by Jijash Shrestha, Kshitij Shrestha and Savin Tiwari. Medicine details come from the national list of essential medicines in Nepal. This web version uses a simpler reader, so shiny or folded packets may fail.</footer>
@@ -85,28 +79,18 @@ const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (
 const card = m => el('article', '', el('h2', m.name), ...(m.sure === false ? [el('p', 'Some letters were unclear. Check that this name is on your packet.')] : []),
   ...[['Used for', m.uses], ['Take care', m.care], ['Possible side effects', m.effects], ['With other medicines', m.mixes], ['Comes as', m.form]].filter(x => x[1]).flatMap(([h, t]) => [el('h3', h), el('p', t)]));
 
-const PILLS = [['Paracetamol', '#ffc83d', '#fff6d8'], ['Amoxicillin', '#e5482f', '#ffc83d'], ['Ibuprofen', '#ff8a3c', '#ff8a3c'], ['Omeprazole', '#7a5bd0', '#e3dbfb'],
-  ['Cetirizine', '#ffffff', '#ffffff'], ['Metformin', '#2f8fe0', '#d7ecfd'], ['Amlodipine', '#12a06a', '#d3f3e3'], ['Loperamide', '#0f6b57', '#a8b7b5']];
-// The empty state: a pack of common medicines. Press one and it pops out.
-const pack = () => {
-  const sheet = el('div'); sheet.className = 'pack';
-  for (const [name, a, b] of PILLS) {
-    const pill = el('button', '', el('i'), el('span', name)); pill.className = 'pill'; pill.type = 'button';
-    pill.style.setProperty('--a', a); pill.style.setProperty('--b', b);
-    pill.onclick = () => {
-      pill.classList.add('pop'); const mine = ++run;
-      setTimeout(async () => { await loaded; if (mine === run) { $('name').value = name; result.replaceChildren(card(medicines.find(m => m.name === name)), again()); } }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420);
-    };
-    sheet.append(pill);
-  }
-  return [el('h2', 'Pop one out'), el('p', 'Press a pill to see what it is for, or show me your own packet.'), sheet];
+// The empty state: one real packet and its answer, so people see what they will get.
+const first = photo.src;
+const example = () => {
+  photo.src = first; photo.hidden = false; photo.alt = 'A strip of Epragut tablets with the name printed on the foil';
+  const c = card(medicines.find(m => m.name === 'Esomeprazole')); c.firstChild.after(el('p', 'This is what the packet above gives you.')); return c;
 };
-const again = () => { const b = el('button', 'Back to the pack'); b.type = 'button'; b.className = 'pick line'; b.style.marginTop = '1.5rem'; b.onclick = () => { run++; $('name').value = ''; photo.hidden = true; result.replaceChildren(...pack()); }; return b; };
+const again = () => { const b = el('button', 'Start again'); b.type = 'button'; b.className = 'pick line'; b.style.marginTop = '1.5rem'; b.onclick = () => { run++; $('name').value = ''; result.replaceChildren(example()); scrollTo(0, 0); }; return b; };
 
 let camera;
 const stopCamera = () => { camera?.getTracks().forEach(t => t.stop()); camera = null; };
 async function openCamera() {
-  const mine = ++run; stopCamera(); photo.hidden = true; $('out').classList.remove('reading'); $('name').value = '';
+  const mine = ++run; stopCamera(); photo.hidden = true; $('name').value = '';
   result.replaceChildren(el('p', 'Allow the camera when your browser asks.'));
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
@@ -115,7 +99,7 @@ async function openCamera() {
     const video = el('video'), take = el('button', 'Take photo'); take.className = 'pick'; take.type = 'button';
     video.muted = video.playsInline = true; video.srcObject = stream;
     result.replaceChildren(video, take); await video.play();
-    if (innerWidth < 860) $('out').scrollIntoView({ behavior: 'smooth' });
+    $('out').scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest' });
     take.onclick = () => {
       const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
       c.getContext('2d').drawImage(video, 0, 0); c.toBlob(b => b && read(b), 'image/jpeg', .95);
@@ -142,10 +126,9 @@ async function grey(blob) {
 async function read(blob) {
   const mine = ++run, bar = el('progress'); bar.max = 1; stopCamera();
   $('name').value = '';
-  URL.revokeObjectURL(photo.src); photo.src = URL.createObjectURL(blob); photo.hidden = false;
+  URL.revokeObjectURL(photo.src); photo.src = URL.createObjectURL(blob); photo.hidden = false; photo.alt = 'The photo being read';
   result.replaceChildren(el('p', 'Reading the packet. The first time can take a minute.'), bar);
-  if (innerWidth < 860) $('out').scrollIntoView({ behavior: 'smooth' });
-  $('out').classList.add('reading');
+  $('out').scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest' });
   try {
     await loaded; const picture = await grey(blob), w = await reader();
     if (mine !== run) return;
@@ -157,21 +140,21 @@ async function read(blob) {
     result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'No medicine found'), el('p', 'Try a flatter, brighter photo that shows the medicine name, or search by name.')]), text, again());
   } catch {
     if (mine === run) result.replaceChildren(el('h2', 'The photo could not be read'), el('p', 'Check your internet connection, or try a JPG or PNG photo.'));
-  } finally { if (mine === run) $('out').classList.remove('reading'); }
+  }
 }
 
 $('file').onchange = e => { if (e.target.files[0]) read(e.target.files[0]); e.target.value = ''; };
 $('camera').onclick = openCamera;
 $('samples').onclick = async e => { const img = e.target.closest('button')?.querySelector('img'); if (img) read(await (await fetch(img.src)).blob()); };
 $('name').oninput = async e => {
-  const q = e.target.value.trim().toLowerCase(), mine = ++run; stopCamera(); photo.hidden = true; $('out').classList.remove('reading');
-  if (!q) return result.replaceChildren(...pack());
+  const q = e.target.value.trim().toLowerCase(), mine = ++run; stopCamera(); photo.hidden = true;
+  if (!q) { await loaded; return mine === run && result.replaceChildren(example()); }
   if (q.length < 3) return result.replaceChildren(el('p', 'Type at least three letters.'));
   await loaded; if (mine !== run) return;
   const found = medicines.filter(m => m.name.toLowerCase().includes(q)).sort((a, b) => a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q)).slice(0, 5);
   result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'Not in the list'), el('p', `The list has ${medicines.length} medicines. Use the medicine name, not the brand name.`)]));
 };
-if (!run) result.replaceChildren(...pack());
+loaded.then(() => { if (!run) result.replaceChildren(example()); });
 </script>
 </body>
 </html>
