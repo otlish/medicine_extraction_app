@@ -6,71 +6,79 @@
 <title>Medicine label reader</title>
 <meta name="description" content="Take a photo of a medicine packet and see what the medicine is for.">
 <meta name="robots" content="noindex">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23c0122c'/><path d='M14 7h4v7h7v4h-7v7h-4v-7H7v-4h7z' fill='%23fff'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M3 12l4-4 10-1v18l-10-1-4-4z' fill='%23e2603a'/><path d='M16 6l9 1 5 5v8l-5 5-9 1z' fill='%230e2a3d'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800&family=Sofia+Sans:wght@400;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Londrina+Solid:wght@900&display=swap" rel="stylesheet">
 <style>
-/* Silver like the foil, red like the print on it, and a white pharmacy sticker for everything you can press. */
-:root { --ink: #16181d; --soft: #50555f; --line: #b3b7be; --red: #c0122c; --foil: #dfe1e5; }
-* { box-sizing: border-box; min-width: 0; }
-html { scroll-padding-top: 0; }
-body { margin: 0; font: 1.125rem/1.5 "Sofia Sans", sans-serif; color: var(--ink); background: var(--foil); }
-.warn { margin: 0; max-width: none; padding: .5rem 1rem; text-align: center; background: var(--ink); color: #fff; font-size: 1rem; }
-h1, h2 { font-family: "Sofia Sans Extra Condensed", sans-serif; font-weight: 800; }
-h1 { font-size: clamp(3.3rem, 8vw, 5.6rem); line-height: .88; margin: 0 0 1rem; text-wrap: balance; }
-h2 { font-size: clamp(2.4rem, 4.4vw, 3.4rem); line-height: .95; margin: 0 0 .4rem; }
-p { margin: 0 0 1rem; max-width: 60ch; }
-.wall { padding: clamp(3rem, 8vw, 6rem) max(clamp(1rem, 5vw, 5rem), 50vw - 540px); background: var(--ink) url(wall.webp) 50% 0 / auto 100%; }
-.sticker { max-width: 35rem; padding: clamp(1.4rem, 3.5vw, 2.5rem); background: #fff; border-top: 14px solid var(--red); box-shadow: 0 10px 34px #0007; }
-.pick { display: inline-flex; align-items: center; min-height: 54px; padding: .6rem 1.4rem; border: 2px solid var(--red); background: var(--red); color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
-.pick:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
-.pick.line { background: none; color: var(--red); } .pick.line:hover { background: var(--ink); color: #fff; }
-.ways { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1.4rem 0; }
-.pick:focus-within, button:focus-visible, input:focus-visible { outline: 3px solid #2f2fc4; outline-offset: 3px; }
+:root { color-scheme: light; --orange: #f58a33; --peach: #ffb871; --paper: #fff3e2; --night: #0e2a3d; --deep: #123f52; --blue: #1c6b86; --fin: #2f93a8; --rose: #e2603a; --shade: rgb(60 20 0 / .26); }
+* { box-sizing: border-box; }
+html { background: var(--deep); }
+body { margin: 0; font: 1.0625rem/1.55 "Atkinson Hyperlegible", sans-serif; color: var(--night); background: var(--orange); }
+.warn { margin: 0; max-width: none; padding: .6rem 1.25rem; background: var(--night); color: var(--paper); text-align: center; font-size: .95rem; }
+.in { max-width: 1160px; margin: auto; padding: 0 1.25rem; }
+main .in { display: grid; gap: 2rem; padding-block: clamp(1.75rem, 5vw, 3.75rem); }
+h1, h2 { font-family: "Londrina Solid", sans-serif; text-wrap: balance; }
+h1 { font-size: clamp(3.3rem, 9vw, 5.9rem); font-weight: 900; line-height: .92; margin: 0 0 1.1rem; text-shadow: 3px 4px 0 var(--shade); }
+h2 { font-size: clamp(1.65rem, 7.4vw, 2.2rem); font-weight: 900; line-height: 1.05; margin: 0 0 .4rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .1rem; color: var(--blue); }
+p { margin: 0 0 1rem; max-width: 58ch; }
+.ways { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.5rem 0; filter: drop-shadow(3px 5px 0 var(--shade)); }
+.pick { display: inline-block; padding: .95rem 1.6rem; border: 0; font: inherit; font-weight: 700; color: var(--paper); background: var(--night); cursor: pointer; clip-path: polygon(0 7%, 38% 0, 99% 5%, 100% 91%, 61% 100%, 1% 95%); }
+.pick.line { background: var(--paper); color: var(--night); clip-path: polygon(1% 0, 57% 6%, 100% 1%, 98% 95%, 40% 100%, 0 92%); }
+.pick:hover { text-decoration: underline; text-underline-offset: 4px; }
+.pick:focus-within, .pick:focus-visible { outline: 3px solid var(--peach); outline-offset: -7px; }
+.pick.line:focus-visible { outline-color: var(--blue); }
 .pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-label.find { display: block; font-weight: 800; }
-#name { width: 100%; min-height: 50px; padding: .5rem 0; font: inherit; color: inherit; background: none; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; }
-.in { max-width: 1240px; margin: auto; padding-inline: clamp(1rem, 5vw, 5rem); }
-#out { margin-block: clamp(2rem, 5vw, 4rem); display: grid; background: #fff; overflow-wrap: anywhere; scroll-margin-top: 1rem; }
-#photo { display: block; width: 100%; height: clamp(200px, 50vw, 340px); object-fit: cover; }
+label.find { display: block; font-weight: 700; margin-bottom: .4rem; }
+#name { display: block; width: 100%; max-width: 27rem; padding: .85rem 1rem; font: inherit; color: inherit; background: var(--paper); border: 0; border-radius: 0; box-shadow: 3px 5px 0 var(--shade); }
+#name::placeholder { color: #5b6770; opacity: 1; }
+#name:focus-visible, .cap:focus-visible, .samples button:focus-visible { outline: 3px solid var(--night); outline-offset: 3px; }
+#out { position: relative; min-width: 0; padding: clamp(2.6rem, 6vw, 4.4rem) clamp(1.9rem, 5vw, 3.9rem); scroll-margin-top: .5rem; overflow-wrap: anywhere; }
+#cut { position: absolute; inset: 0; width: 100%; height: 100%; }
+#photo { position: relative; display: block; width: 100%; max-height: 300px; object-fit: contain; background: var(--deep); margin-bottom: 1rem; }
 #photo[hidden] { display: none; }
-#result { padding: clamp(1.4rem, 4vw, 3rem); }
-article h3, article h3 + p { margin: 0; padding-top: .8rem; }
-article h3 { font-size: 1.125rem; font-weight: 800; color: var(--red); margin-top: .8rem; border-top: 1px solid var(--line); }
-article h3 + p { padding-top: .1rem; }
-article + article { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 3px solid var(--ink); }
-video { display: block; width: 100%; max-height: 420px; background: var(--ink); margin-bottom: 1rem; }
-progress { width: 100%; accent-color: var(--red); }
-details { margin-top: 1.5rem; color: var(--soft); } summary { cursor: pointer; } pre { white-space: pre-wrap; font: inherit; }
-.samples { display: grid; align-items: start; grid-template-columns: repeat(3, 1fr); gap: clamp(.6rem, 2vw, 1.5rem); }
-.samples button { padding: 0; border: 0; background: none; font: inherit; font-weight: 800; color: inherit; text-align: left; cursor: pointer; }
-.samples button:hover { color: var(--red); text-decoration: underline; text-underline-offset: 4px; }
-.samples img { width: 100%; aspect-ratio: 3/2; object-fit: cover; display: block; margin-bottom: .5rem; }
-footer { padding-block: 3rem; color: var(--soft); font-size: 1rem; }
-@media (min-width: 900px) {
-  #out:has(#photo:not([hidden])) { grid-template-columns: 2fr 3fr; align-items: start; } #photo { height: 100%; max-height: 640px; }
-  #out:has(#photo:not([hidden])) #photo { position: sticky; top: 0; }
-  article { display: grid; grid-template-columns: 9rem 1fr; gap: 0 1.5rem; } article > :not(h3, h3 + p) { grid-column: 1 / -1; }
-  article h3 + p { border-top: 1px solid var(--line); margin-top: .8rem; padding-top: .8rem; }
-}
+#result { position: relative; background: var(--paper); padding: clamp(1.1rem, 4vw, 1.9rem); box-shadow: 4px 7px 0 rgb(0 0 0 / .32); }
+#result:has(.caps) { background: none; box-shadow: none; padding: 0; color: var(--paper); text-align: center; }
+#result:has(.caps) p { margin-inline: auto; }
+.caps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem .6rem; margin: 1.3rem 0; }
+.cap { min-width: 0; padding: .2rem 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.2; cursor: pointer; }
+.cap svg, .open { display: block; width: 100%; max-width: 190px; margin: 0 auto .15rem; overflow: visible; }
+.cap:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.cap:focus-visible { outline-color: var(--peach); }
+.open { max-width: none; height: 124px; margin: 0 0 1rem; padding: .7rem; background: var(--deep); clip-path: polygon(0 4%, 45% 0, 100% 5%, 99% 95%, 58% 100%, 1% 94%); }
+.small { font-size: .95rem; }
+video { display: block; width: 100%; max-height: 420px; background: var(--night); margin-bottom: 1rem; }
+progress { width: 100%; accent-color: var(--blue); }
+.samples { display: grid; gap: 1.4rem; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: .6rem; }
+.samples button { padding: .6rem .6rem .7rem; border: 0; background: var(--paper); color: inherit; font: inherit; font-weight: 700; cursor: pointer; box-shadow: 4px 6px 0 var(--shade); }
+.samples button:nth-child(2) { background: var(--peach); }
+.samples button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.samples img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; margin-bottom: .5rem; }
+article + article { margin-top: 2rem; padding-top: 2rem; border-top: 2px dashed var(--fin); }
+details { margin-top: 1.5rem; } summary { cursor: pointer; } pre { white-space: pre-wrap; font: inherit; }
+.hills { display: block; width: 100%; height: clamp(110px, 17vw, 230px); margin-bottom: -1px; }
+footer { background: var(--deep); color: var(--paper); font-size: .95rem; padding: .5rem 0 2.5rem; } footer p { max-width: 75ch; margin: 0 auto 0 0; }
+@media (min-width: 860px) { .top { grid-template-columns: 5fr 6fr; align-items: start; gap: 3.5rem; } .caps { gap: .7rem 1.2rem; margin: 1rem 0; } .cap svg { max-width: 142px; } #out { padding-block: 3.4rem; } }
 </style>
 </head>
 <body>
 <p class="warn">A student project, not medical advice. Always ask a doctor or pharmacist.</p>
 <main>
-  <section class="wall"><div class="sticker">
+  <div class="in top">
+  <section>
     <h1>What is this medicine for?</h1>
     <p>Take a clear photo of the printed side of the packet. The photo is read on your own device and is not uploaded.</p>
-    <p class="ways"><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label><button type="button" class="pick line" id="camera">Use the camera</button></p>
+    <div class="ways"><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label><button type="button" class="pick line" id="camera">Use the camera</button></div>
     <label class="find" for="name">Or type a medicine name and press Enter</label>
     <input id="name" enterkeyhint="search" list="names" autocomplete="off" placeholder="Paracetamol"><datalist id="names"></datalist>
-  </div></section>
-  <div class="in">
-  <section id="out">
-    <img id="photo" src="samples/esomeprazole.webp" alt="A strip of Epragut tablets with the name printed on the foil">
-    <div id="result" aria-live="polite"><h2>Esomeprazole</h2><p>This is the answer for the packet in the photo.</p></div>
   </section>
-  <section>
+  <section id="out" aria-label="Medicines and answers">
+    <svg id="cut" aria-hidden="true"></svg>
+    <img id="photo" alt="The photo being read" hidden>
+    <div id="result" aria-live="polite"></div>
+  </section>
+  </div>
+  <section class="in" style="display:block">
     <h2>Try it with a real packet</h2>
     <p>No medicine near you? Choose one of these photos.</p>
     <div class="samples" id="samples">
@@ -79,9 +87,13 @@ footer { padding-block: 3rem; color: var(--soft); font-size: 1rem; }
       <button type="button"><img src="samples/pulcer-d.webp" alt="">Pulcer D</button>
     </div>
   </section>
-  </div>
 </main>
-<footer class="in">Original desktop app by Jijash Shrestha, Kshitij Shrestha and Savin Tiwari. Medicine details come from the national list of essential medicines in Nepal. This web version uses a simpler reader, so shiny or folded packets may fail.</footer>
+<svg class="hills" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+  <path fill="#3c14001f" d="M0 78L140 40 290 74 450 28 640 82 830 36 1010 78 1200 42V200H0z"/><path fill="#ffb871" d="M0 70L140 32 290 66 450 20 640 74 830 28 1010 70 1200 34V200H0z"/>
+  <path fill="#3c140033" d="M0 122L170 92 330 126 540 76 720 124 900 90 1080 126 1200 98V200H0z"/><path fill="#2f93a8" d="M0 114L170 84 330 118 540 68 720 116 900 82 1080 118 1200 90V200H0z"/>
+  <path fill="#0003" d="M0 172L210 134 400 170 600 126 790 168 980 138 1200 166V200H0z"/><path fill="#123f52" d="M0 164L210 126 400 162 600 118 790 160 980 130 1200 158V200H0z"/>
+</svg>
+<footer><div class="in"><p>Original desktop app by Jijash Shrestha, Kshitij Shrestha and Savin Tiwari. Medicine details come from the national list of essential medicines in Nepal. This web version uses a simpler reader, so shiny or folded packets may fail.</p></div></footer>
 <script type="module">
 import { match } from './match.js';
 const $ = id => document.getElementById(id), result = $('result'), photo = $('photo');
@@ -92,13 +104,49 @@ const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (
 const card = m => el('article', '', el('h2', m.name), ...(m.sure === false ? [el('p', 'Some letters were unclear. Check that this name is on your packet.')] : []),
   ...[['Used for', m.uses], ['Take care', m.care], ['Possible side effects', m.effects], ['With other medicines', m.mixes], ['Comes as', m.form]].filter(x => x[1]).flatMap(([h, t]) => [el('h3', h), el('p', t)]));
 
-// The empty state: one real packet and its answer, so people see what they will get.
-const first = photo.src;
-const example = () => {
-  photo.src = first; photo.hidden = false; photo.alt = 'A strip of Epragut tablets with the name printed on the foil';
-  const c = card(medicines.find(m => m.name === 'Esomeprazole')); c.firstChild.after(el('p', 'This is the answer for the packet in the photo.')); return c;
+// Paper: every shape is a flat piece with slightly uneven scissor cuts and a small flat shadow. The seed keeps each cut the same.
+const cutter = seed => () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const piece = (pts, fill, dx = 3, dy = 5) => { const d = 'M' + pts.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L') + 'z'; return `<path d="${d}" fill="#000" opacity=".28" transform="translate(${dx} ${dy})"/><path d="${d}" fill="${fill}"/>`; };
+const half = (x, side, rnd) => [[x, -30], ...Array.from({ length: 7 }, (_, i) => { const t = -Math.PI / 2 + i / 6 * Math.PI, r = 30 * (1 + (rnd() - .5) * .07); return [x + side * (40 + Math.cos(t) * r), Math.sin(t) * r]; }), [x, 30]];
+const capsule = (a, b, seed, open) => {
+  const rnd = cutter(seed * 977 + 5), gap = open ? 34 : 0, shine = (x, side) => `<path d="M${x} -18L${x + side * 42} -19 ${x + side * 50} -12 ${x} -10z" fill="#fff" opacity=".38"/>`;
+  const grains = open ? Array.from({ length: 9 }, (_, i) => { const x = -22 + i % 3 * 22 + rnd() * 6, y = -19 + Math.floor(i / 3) * 18 + rnd() * 6; return piece([[x - 6, y - 3], [x + 1, y - 7], [x + 7, y], [x + 2, y + 6], [x - 5, y + 4]], [a, '#f58a33', '#2f93a8'][i % 3], 1.5, 2); }).join('') : '';
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', open ? '-118 -50 236 100' : '-84 -50 168 100'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<g transform="rotate(${open ? -6 : Math.round(rnd() * 26) - 16})">${piece(half(gap, 1, rnd), b)}${shine(gap + 4, 1)}${grains}${piece(half(-gap + (open ? 0 : 5), -1, rnd), a)}${shine(-gap, -1)}</g>`;
+  if (open) svg.setAttribute('class', 'open');
+  return svg;
 };
-const again = () => { const b = el('button', 'Start again'); b.type = 'button'; b.className = 'pick line'; b.style.marginTop = '1.5rem'; b.onclick = () => { run++; $('name').value = ''; result.replaceChildren(example()); scrollTo(0, 0); }; return b; };
+// Three sheets with a hole cut in each, one under the other. Drawn again when the answer makes the box taller.
+new ResizeObserver(() => {
+  const w = $('out').clientWidth, h = $('out').clientHeight, step = Math.min(w * .035, 17);
+  $('cut').innerHTML = ['#ffb871', '#2f93a8', '#123f52'].map((fill, k) => {
+    const rnd = cutter(31 + k * 50), i = k * step, c = 34, bump = () => rnd() * step * .55, pts = [];
+    const side = (x1, y1, x2, y2, nx, ny) => { const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 120)); for (let j = 0; j <= n; j++) { const q = bump(); pts.push([x1 + (x2 - x1) * j / n + nx * q, y1 + (y2 - y1) * j / n + ny * q]); } };
+    side(i + c, i, w - i - c, i, 0, 1); side(w - i, i + c, w - i, h - i - c, -1, 0); side(w - i - c, h - i, i + c, h - i, 0, -1); side(i, h - i - c, i, i + c, 1, 0);
+    const d = 'M' + pts.map(q => q.map(n => n.toFixed(1)).join(' ')).join('L') + 'z';
+    return `<clipPath id="hole${k}"><path d="${d}"/></clipPath><g clip-path="url(#hole${k})"><path d="${d}" fill="${fill}"/><path d="M-50 -50H${w + 50}V${h + 50}H-50z${d}" transform="translate(5 8)" fill="#000" fill-rule="evenodd" opacity=".26"/></g>`;
+  }).join('');
+}).observe($('out'));
+
+const CAPS = [['Paracetamol', '#e2603a', '#fff3e2'], ['Amoxicillin', '#f58a33', '#1c6b86'], ['Ibuprofen', '#ffb871', '#e2603a'], ['Omeprazole', '#2f93a8', '#ffb871'],
+  ['Cetirizine', '#fff3e2', '#2f93a8'], ['Metformin', '#1c6b86', '#fff3e2'], ['Amlodipine', '#e2603a', '#2f93a8'], ['Loperamide', '#fff3e2', '#f58a33']];
+// The first view: eight common medicines. Press one and its page opens, with the capsule cut open on top.
+const first = () => {
+  photo.hidden = true;
+  const sheet = el('div'); sheet.className = 'caps';
+  CAPS.forEach(([name, a, b], i) => {
+    const cap = el('button', '', capsule(a, b, i + 1), el('span', name)); cap.className = 'cap'; cap.type = 'button';
+    cap.onclick = async () => {
+      const mine = ++run; await loaded; if (mine !== run) return;
+      const page = card(medicines.find(m => m.name === name)); page.prepend(capsule(a, b, i + 1, true));
+      $('name').value = name; result.replaceChildren(page, again()); $('out').scrollIntoView({ block: 'start' });
+    };
+    sheet.append(cap);
+  });
+  const note = el('p', 'The colours are only decoration. Real medicines look different.'); note.className = 'small';
+  return [el('h2', 'Open a capsule'), el('p', 'Press one to see what it is for.'), sheet, note];
+};
+const again = () => { const b = el('button', 'Back to the capsules'); b.type = 'button'; b.className = 'pick'; b.style.marginTop = '1.5rem'; b.onclick = () => { run++; $('name').value = ''; result.replaceChildren(...first()); $('out').scrollIntoView({ block: innerWidth < 860 ? 'start' : 'nearest' }); }; return b; };
 
 let camera;
 const stopCamera = () => { camera?.getTracks().forEach(t => t.stop()); camera = null; };
@@ -162,13 +210,13 @@ $('samples').onclick = async e => { const img = e.target.closest('button')?.quer
 $('name').onchange = e => e.target.value.trim() && $('out').scrollIntoView({ block: 'start' });
 $('name').oninput = async e => {
   const q = e.target.value.trim().toLowerCase(), mine = ++run; stopCamera(); photo.hidden = true;
-  if (!q) { await loaded; return mine === run && result.replaceChildren(example()); }
+  if (!q) return result.replaceChildren(...first());
   if (q.length < 3) return result.replaceChildren(el('p', 'Type at least three letters.'));
   await loaded; if (mine !== run) return;
   const found = medicines.filter(m => m.name.toLowerCase().includes(q)).sort((a, b) => a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q)).slice(0, 5);
   result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'Not in the list'), el('p', `The list has ${medicines.length} medicines. Use the medicine name, not the brand name.`)]));
 };
-loaded.then(() => { if (!run) result.replaceChildren(example()); });
+result.replaceChildren(...first());
 </script>
 </body>
 </html>
