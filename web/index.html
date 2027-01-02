@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medicine label reader</title>
+<meta name="description" content="Take a photo of a medicine packet and see what the medicine is for.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='9' width='28' height='14' rx='7' fill='%23c2185b'/><path d='M16 9h7a7 7 0 0 1 0 14h-7z' fill='%23f6c9d9'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #2a1a33; --soft: #6a5a73; --page: #f3f1f5; --line: #d5cfda; --pink: #b3154f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1.0625rem/1.55 "Atkinson Hyperlegible", sans-serif; color: var(--ink); background: var(--page); }
+.warn { margin: 0; max-width: none; padding: .6rem 1.25rem; background: var(--ink); color: #fff; text-align: center; font-size: .95rem; }
+main { max-width: 1120px; margin: auto; padding: clamp(1.5rem, 5vw, 3.5rem) 1.25rem; display: grid; gap: 2.5rem; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.5rem); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.9rem; line-height: 1.15; margin: 0 0 .25rem; }
+h3 { font-size: 1rem; margin: 1.25rem 0 .1rem; color: var(--pink); }
+p { margin: 0 0 1rem; max-width: 62ch; }
+.pick { display: inline-block; padding: .9rem 1.5rem; border-radius: 99px; background: var(--pink); color: #fff; font-weight: 700; cursor: pointer; }
+.pick:focus-within, button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .5rem 0 2rem; }
+.samples button { padding: 0; border: 0; border-radius: 10px; overflow: hidden; cursor: pointer; aspect-ratio: 4/3; background: var(--line); }
+.samples img { width: 100%; height: 100%; object-fit: cover; display: block; }
+label.find { display: block; font-weight: 700; margin-bottom: .35rem; }
+#name { width: 100%; padding: .8rem 1rem; font: inherit; color: inherit; background: #fff; border: 2px solid var(--soft); border-radius: 10px; }
+#out { background: #fff; border-radius: 18px; padding: clamp(1.25rem, 4vw, 2.25rem); min-height: 22rem; overflow-wrap: anywhere; }
+#photo { display: block; width: 100%; max-height: 300px; object-fit: contain; background: var(--page); border-radius: 10px; margin-bottom: 1.25rem; }
+#photo[hidden] { display: none; }
+progress { width: 100%; accent-color: var(--pink); }
+article + article { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+details { margin-top: 1.5rem; color: var(--soft); } summary { cursor: pointer; } pre { white-space: pre-wrap; font: inherit; }
+footer { max-width: 1120px; margin: auto; padding: 0 1.25rem 2.5rem; color: var(--soft); font-size: .95rem; }
+@media (min-width: 860px) { main { grid-template-columns: 5fr 6fr; align-items: start; gap: 4rem; } }
+</style>
+</head>
+<body>
+<p class="warn">A student project, not medical advice. Always ask a doctor or pharmacist.</p>
+<main>
+  <section>
+    <h1>What is this medicine for?</h1>
+    <p>Take a clear photo of the printed side of the packet. The photo is read on your own device and is not uploaded.</p>
+    <p><label class="pick">Choose a photo<input type="file" id="file" accept="image/*"></label></p>
+    <p style="margin:1.75rem 0 0">Or try one of these packets</p>
+    <div class="samples" id="samples">
+      <button type="button"><img src="samples/esomeprazole.webp" alt="Try the Epragut packet"></button>
+      <button type="button"><img src="samples/metronidazole.webp" alt="Try the Diarlock Forte packet"></button>
+      <button type="button"><img src="samples/pulcer-d.webp" alt="Try the Pulcer D packet"></button>
+    </div>
+    <label class="find" for="name">Or search by medicine name</label>
+    <input id="name" list="names" autocomplete="off" placeholder="Paracetamol"><datalist id="names"></datalist>
+  </section>
+  <section id="out">
+    <img id="photo" alt="The photo being read" hidden>
+    <div id="result" aria-live="polite"><p>The medicine will show here.</p></div>
+  </section>
+</main>
+<footer>Original desktop app by Jijash Shrestha and Savin Tiwari. This web version uses a simpler reader, so shiny or folded packets may fail.</footer>
+<script type="module">
+import { match } from './match.js';
+const $ = id => document.getElementById(id), result = $('result'), photo = $('photo');
+const medicines = await fetch('medicines.json').then(r => r.json());
+$('names').append(...medicines.map(m => new Option('', m.name)));
+
+const el = (tag, text, ...kids) => { const e = document.createElement(tag); if (text) e.textContent = text; e.append(...kids); return e; };
+const card = m => el('article', '', el('h2', m.name), ...(m.sure === false ? [el('p', 'Some letters were unclear. Check that this name is on your packet.')] : []),
+  ...[['Used for', m.uses], ['Take care', m.care], ['Possible side effects', m.effects], ['With other medicines', m.mixes], ['Comes as', m.form]].filter(x => x[1]).flatMap(([h, t]) => [el('h3', h), el('p', t)]));
+
+let run = 0, worker, onProgress = () => {};
+// Loaded on the first photo, because it is a big download.
+const reader = () => worker ??= import('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.esm.min.js')
+  .then(t => t.default.createWorker('eng', 1, { logger: m => onProgress(m) }))
+  .then(async w => { await w.setParameters({ tessedit_pageseg_mode: '11' }); return w; })
+  .catch(e => { worker = null; throw e; });
+
+async function grey(blob) {
+  const img = await createImageBitmap(blob), c = document.createElement('canvas');
+  c.width = 1600; c.height = Math.min(4000, Math.round(img.height * 1600 / img.width));
+  const x = c.getContext('2d'); x.filter = 'grayscale(1)'; x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+
+async function read(blob) {
+  const mine = ++run, bar = el('progress'); bar.max = 1;
+  $('name').value = '';
+  URL.revokeObjectURL(photo.src); photo.src = URL.createObjectURL(blob); photo.hidden = false;
+  result.replaceChildren(el('p', 'Reading the packet. The first time can take a minute.'), bar);
+  if (innerWidth < 860) $('out').scrollIntoView({ behavior: 'smooth' });
+  try {
+    const picture = await grey(blob), w = await reader();
+    if (mine !== run) return;
+    onProgress = m => { if (m.status === 'recognizing text') bar.value = m.progress; };
+    const { data } = await w.recognize(picture);
+    if (mine !== run) return;
+    const found = match(data.text, medicines).slice(0, 4);
+    const text = el('details', '', el('summary', 'Text that was read'), el('pre', data.text.trim() || 'Nothing'));
+    result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'No medicine found'), el('p', 'Try a flatter, brighter photo that shows the medicine name, or search by name.')]), text);
+  } catch {
+    if (mine === run) result.replaceChildren(el('h2', 'The photo could not be read'), el('p', 'Check your internet connection, or try a JPG or PNG photo.'));
+  }
+}
+
+$('file').onchange = e => { if (e.target.files[0]) read(e.target.files[0]); e.target.value = ''; };
+$('samples').onclick = async e => { const img = e.target.closest('button')?.querySelector('img'); if (img) read(await (await fetch(img.src)).blob()); };
+$('name').oninput = e => {
+  const q = e.target.value.trim().toLowerCase(); run++; photo.hidden = true;
+  if (q.length < 3) return result.replaceChildren(el('p', 'Type at least three letters.'));
+  const found = medicines.filter(m => m.name.toLowerCase().includes(q)).sort((a, b) => a.name.toLowerCase().indexOf(q) - b.name.toLowerCase().indexOf(q)).slice(0, 5);
+  result.replaceChildren(...(found.length ? found.map(card) : [el('h2', 'Not in the list'), el('p', `The list has ${medicines.length} medicines. Use the medicine name, not the brand name.`)]));
+};
+</script>
+</body>
+</html>
